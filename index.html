@@ -106,6 +106,7 @@ button:disabled{opacity:.45}
 .nb b{display:block;font-size:22px;line-height:1.15;white-space:nowrap}
 #bStop{min-height:48px;padding:0 18px;border-radius:12px;background:var(--red);color:#fff;font-weight:600}
 .leaflet-control-attribution{font-size:11px}
+body.night .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
 body.night .leaflet-control-attribution{background:rgba(30,32,38,.8);color:#bbb}
 body.night .leaflet-control-attribution a{color:#9cc0ff}
 .me-a{width:40px;height:40px}
@@ -206,6 +207,7 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.42)}
     <p class="note">โหลดจุดแจ้งเตือนเก็บไว้ในเครื่องแล้ว <b id="cacheN">0</b> จุด (เก็บไว้ 14 วัน แล้วโหลดใหม่อัตโนมัติ)</p>
     <button class="wbtn" id="bClear">ล้างข้อมูลที่เก็บไว้</button>
     <p class="note">ข้อมูลแผนที่และจุดต่าง ๆ มาจาก OpenStreetMap ซึ่งอาสาสมัครร่วมกันทำ อาจไม่ครบทุกจุด เส้นทางคำนวณโดย OSRM เวลาเดินทางเป็นเวลาเมื่อถนนโล่ง ไม่รวมรถติด โปรดดูป้ายและสัญญาณจริงบนถนนเป็นหลัก</p>
+    <p class="note">เจอจุดที่ข้อมูลผิดหรือขาด แจ้งได้ที่ <a href="https://www.openstreetmap.org/fixthemap">openstreetmap.org/fixthemap</a></p>
   </div>
 </dialog>
 <dialog id="dlgFuel" class="sheet" aria-label="ปั๊มน้ำมันใกล้ฉัน">
@@ -278,9 +280,9 @@ const IC={snd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 /* ---------- แผนที่ ---------- */
 const map=L.map('map',{zoomControl:false,preferCanvas:true,minZoom:10,maxZoom:19,maxBounds:[[AREA.s-.2,AREA.w-.2],[AREA.n+.2,AREA.e+.2]],maxBoundsViscosity:.7}).setView([13.7466,100.5393],13);
 map.attributionControl.setPrefix(false);
-const att='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>';
-const T={day:L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:att}),
- night:L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:att})};
+/* แผนที่พื้นหลังจาก OpenStreetMap ไม่ต้องใช้ API key; โหมดกลางคืนใช้การกลับสีด้วย CSS */
+const TILE_URL='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+L.tileLayer(TILE_URL,{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">ผู้ร่วมให้ข้อมูล OpenStreetMap</a>'}).addTo(map);
 
 /* ---------- ข้อความสถานะ / toast ---------- */
 const chips={},PRI=['err','net','out','gps','sim','load'];
@@ -599,7 +601,6 @@ $('#fl').addEventListener('click',e=>{const b=e.target.closest('button[data-i]')
 /* ---------- ตั้งค่า ---------- */
 function apply(){
  document.body.classList.toggle('night',!!S.night);
- const on=S.night?T.night:T.day,off=S.night?T.day:T.night;if(map.hasLayer(off))map.removeLayer(off);if(!map.hasLayer(on))on.addTo(map);
  const m=$('#bMute');m.innerHTML=S.muted?IC.mute:IC.snd;m.classList.toggle('on',!!S.muted);m.setAttribute('aria-label',S.muted?'เปิดเสียง':'ปิดเสียง');
  document.querySelector('meta[name=theme-color]').content=S.night?'#15171a':'#1A56B8';
  drawPois(true);
